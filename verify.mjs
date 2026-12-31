@@ -30,6 +30,20 @@ try {
   async function widths() {
     for (const width of [320, 375, 390, 768, 1024, 1440]) {
       await p.setViewportSize({ width, height: 850 });
+      if (await p.locator("iframe").count())
+        await p.waitForFunction(
+          () => {
+            const frame = document.querySelector("iframe");
+            return (
+              Math.abs(
+                frame.getBoundingClientRect().width -
+                  frame.parentElement.clientWidth,
+              ) < 2
+            );
+          },
+          null,
+          { timeout: 3000 },
+        );
       assert(
         await p.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth,
@@ -41,6 +55,37 @@ try {
   const click = (name) => p.getByRole("button", { name, exact: true }).click();
   await p.goto(base);
   await p.locator(".card").first().waitFor();
+  assert.equal(await p.locator(".card").count(), 11);
+  const sitemap = await (await p.request.get(base + "sitemap.xml")).text();
+  const robots = await (await p.request.get(base + "robots.txt")).text();
+  assert(robots.includes("Sitemap: https://divdrops.vercel.app/sitemap.xml"));
+  const urls = await p.evaluate(
+    (xml) =>
+      [
+        ...new DOMParser()
+          .parseFromString(xml, "application/xml")
+          .querySelectorAll("loc"),
+      ].map((e) => e.textContent),
+    sitemap,
+  );
+  assert.deepEqual(
+    urls.sort(),
+    [
+      "https://divdrops.vercel.app/",
+      ...data.map((i) => "https://divdrops.vercel.app/ui/" + i._id),
+    ].sort(),
+  );
+  assert(await p.locator("meta[name=description]").getAttribute("content"));
+  assert(
+    await p.evaluate(() =>
+      Array.from(document.links).every(
+        (a) =>
+          a.origin !== location.origin ||
+          !a.hash ||
+          document.getElementById(a.hash.slice(1)),
+      ),
+    ),
+  );
   await widths();
   await p.locator("input").fill("nothing123");
   await p.getByText(/No matches/).waitFor();
@@ -54,6 +99,11 @@ try {
     await p.goto(base + "ui/" + i._id);
     await p.locator("iframe").waitFor();
     await p.waitForTimeout(350);
+    assert((await p.title()).includes(i.title));
+    assert.equal(
+      await p.locator("link[rel=canonical]").getAttribute("href"),
+      "https://divdrops.vercel.app/ui/" + i._id,
+    );
     const f = p.frames()[1];
     assert(await f.evaluate(() => !!document.body.children.length));
     assert(
@@ -122,14 +172,19 @@ try {
     console.log(i.title, "OK");
   }
   await click("Fullscreen");
-await p.waitForFunction(()=>!!document.fullscreenElement);
-await click("Fullscreen");
-await p.waitForFunction(()=>!document.fullscreenElement);
-await p.getByRole('tab',{name:'JavaScript'}).focus()
-await p.keyboard.press('ArrowRight')
-assert.equal(await p.getByRole('tab',{name:'HTML',exact:true}).getAttribute('aria-selected'),'true')
-await p.getByRole('tab',{name:'JavaScript'}).click()
-await click("Share link");
+  await p.waitForFunction(() => !!document.fullscreenElement);
+  await click("Fullscreen");
+  await p.waitForFunction(() => !document.fullscreenElement);
+  await p.getByRole("tab", { name: "JavaScript" }).focus();
+  await p.keyboard.press("ArrowRight");
+  assert.equal(
+    await p
+      .getByRole("tab", { name: "HTML", exact: true })
+      .getAttribute("aria-selected"),
+    "true",
+  );
+  await p.getByRole("tab", { name: "JavaScript" }).click();
+  await click("Share link");
   assert.equal(await p.evaluate(() => navigator.clipboard.readText()), p.url());
   await click("Edit");
   await p.locator("textarea").fill('document.body.textContent="edited!"');
@@ -140,16 +195,20 @@ await click("Share link");
   await p.locator(".card").first().waitFor();
   await p.goto(base + "ui/invalid");
   await p.getByText("Component not found").waitFor();
-  await p.setViewportSize({width:320,height:740})
-await click('Menu')
-await p.keyboard.press('Escape')
-assert.equal(await p.getByRole('button',{name:'Menu'}).getAttribute('aria-expanded'),'false')
-await p.route('**/ui/all',r=>r.fulfill({status:503,headers:{'Access-Control-Allow-Origin':'*'}}))
-await p.goto(base)
-await p.getByText(/Gallery unavailable/).waitFor()
-console.log("PASS");
+  await p.setViewportSize({ width: 320, height: 740 });
+  await click("Menu");
+  await p.keyboard.press("Escape");
+  assert.equal(
+    await p.getByRole("button", { name: "Menu" }).getAttribute("aria-expanded"),
+    "false",
+  );
+  await p.route("**/ui/all", (r) =>
+    r.fulfill({ status: 503, headers: { "Access-Control-Allow-Origin": "*" } }),
+  );
+  await p.goto(base);
+  await p.getByText(/Gallery unavailable/).waitFor();
+  console.log("PASS");
 } finally {
   await browser.close();
   server.httpServer.close();
 }
-

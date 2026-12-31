@@ -7,14 +7,14 @@ const api = axios.create({
 api.interceptors.request.use((config) => {
   if (config.url.startsWith("/admin/") && config.url != "/admin/login")
     config.headers.Authorization =
-      "Bearer " + localStorage.getItem("adminToken");
+      "Bearer " + sessionStorage.getItem("adminToken");
   return config;
 });
 api.interceptors.response.use(
   (r) => r,
   (error) => {
     if (error.response?.status === 401 && location.pathname === "/admin") {
-      localStorage.removeItem("adminToken");
+      sessionStorage.removeItem("adminToken");
       location.assign("/admin/login");
     }
     return Promise.reject(error);

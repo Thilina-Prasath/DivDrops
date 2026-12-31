@@ -18,6 +18,13 @@ const title = document.title,
     el,
     el.content,
   ]);
+function hasSession() {
+  try {
+    return Boolean(sessionStorage.getItem("adminToken"));
+  } catch {
+    return false;
+  }
+}
 function Site() {
   const { pathname, hash } = useLocation();
   useLayoutEffect(() => {
@@ -39,11 +46,7 @@ function Site() {
           <Route
             path="/admin"
             element={
-              localStorage.getItem("adminToken") ? (
-                <Admin />
-              ) : (
-                <Navigate to="/admin/login" replace />
-              )
+              hasSession() ? <Admin /> : <Navigate to="/admin/login" replace />
             }
           />
           <Route

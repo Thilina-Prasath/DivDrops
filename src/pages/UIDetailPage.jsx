@@ -32,10 +32,12 @@ function Frame({ source }) {
     window.addEventListener("message", receive);
     const frame = ref.current;
     const fit = new ResizeObserver(([entry]) => {
-      const scale = Math.min(1, entry.contentRect.width / 820);
-      frame.style.zoom = scale;
-      frame.style.width = 100 / scale + "%";
-      frame.style.height = 530 / scale + "px";
+      const { width, height } = entry.contentRect;
+      if (!width || !height) return;
+      const scale = Math.min(1, width / 820);
+      frame.style.transform = "scale(" + scale + ")";
+      frame.style.width = width / scale + "px";
+      frame.style.height = height / scale + "px";
     });
     fit.observe(frame.parentElement);
     frame.srcdoc = preview(source);
@@ -48,13 +50,15 @@ function Frame({ source }) {
   return (
     <>
       {status && <p role="status">{status}</p>}
-      <iframe
-        ref={ref}
-        title="Interactive component"
-        sandbox="allow-scripts"
-        referrerPolicy="no-referrer"
-        allow="camera 'none'; microphone 'none'; geolocation 'none'; clipboard-write 'none'"
-      />
+      <div className="viewport">
+        <iframe
+          ref={ref}
+          title="Interactive component"
+          sandbox="allow-scripts"
+          referrerPolicy="no-referrer"
+          allow="camera 'none'; microphone 'none'; geolocation 'none'; clipboard-write 'none'"
+        />
+      </div>
     </>
   );
 }

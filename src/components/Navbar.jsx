@@ -16,7 +16,7 @@ export default function Navbar() {
     >
       <div className="wrap bar">
         <Link className="logo" to="/" onClick={() => set(false)}>
-          <img src="/image.png" alt="" />
+          <img width="42" height="42" src="/mark.png" alt="" />
           DivDrops
         </Link>
         <button

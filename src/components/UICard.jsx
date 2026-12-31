@@ -2,14 +2,17 @@ import { Link } from "react-router-dom";
 import { Eye, ArrowUpRight } from "lucide-react";
 import { useState } from "react";
 import catalog from "../catalog.json";
-export default function UICard({ ui }) {
+export default function UICard({ ui, priority }) {
   const [failed, set] = useState(false);
   return (
     <Link className="panel card" to={"/ui/" + ui._id}>
       <div className="thumb">
         {!failed && Object.hasOwn(catalog, ui._id) ? (
           <img
-            loading="lazy"
+            width="880"
+            height="550"
+            loading={priority ? "eager" : "lazy"}
+            fetchPriority={priority ? "high" : "auto"}
             src={"/previews/" + ui._id + ".jpg"}
             alt={ui.title + " preview"}
             onError={() => set(true)}

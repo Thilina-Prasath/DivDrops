@@ -50,7 +50,7 @@ export default function Homepage() {
           the code.
         </p>
         <div className="actions">
-          <label className="btn search">
+          <div className="btn search">
             <Search size={19} />
             <input
               aria-label="Search components"
@@ -63,7 +63,7 @@ export default function Homepage() {
                 <X />
               </button>
             )}
-          </label>
+          </div>
           <a className="btn primary" href="#components">
             Browse components <ArrowDown size={16} />
           </a>
@@ -104,7 +104,7 @@ export default function Homepage() {
           ))}
         </div>
         {data === undefined ? (
-          <div role="status" className="panel pad">
+          <div role="status" className="panel pad min-h-96">
             Loading components…
           </div>
         ) : data === null ? (
@@ -123,8 +123,8 @@ export default function Homepage() {
           </button>
         ) : (
           <div className="gridList">
-            {list.slice(0, limit).map((i) => (
-              <UICard key={i._id} ui={i} />
+            {list.slice(0, limit).map((i, index) => (
+              <UICard priority={index === 0} key={i._id} ui={i} />
             ))}
           </div>
         )}

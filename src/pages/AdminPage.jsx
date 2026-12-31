@@ -89,6 +89,15 @@ export default function AdminPage() {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         {/* Header */}
         <div className="mb-10 animate-slide-up">
+          <button
+            className="btn"
+            onClick={() => {
+              sessionStorage.removeItem("adminToken");
+              location.replace("/admin/login");
+            }}
+          >
+            Sign out
+          </button>
           <h1 className="font-display text-5xl text-gradient tracking-wide mb-2">
             Admin Panel
           </h1>
@@ -147,6 +156,7 @@ export default function AdminPage() {
                     UI Title *
                   </label>
                   <input
+                    aria-label="Component title"
                     type="text"
                     value={form.title}
                     onChange={(e) =>
@@ -182,6 +192,7 @@ export default function AdminPage() {
                     )}
                   </div>
                   <textarea
+                    aria-label={activeCodeTab + " source"}
                     value={form[codeFields[activeCodeTab].field]}
                     onChange={(e) =>
                       setForm({
@@ -248,6 +259,7 @@ export default function AdminPage() {
                         </p>
                       </div>
                       <button
+                        aria-label={"Delete " + ui.title}
                         onClick={() => handleDelete(ui._id, ui.title)}
                         className="shrink-0 ml-2 p-2 rounded-lg text-brand-muted hover:text-red-400 hover:bg-red-500/10 transition-all opacity-0 group-hover:opacity-100"
                       >

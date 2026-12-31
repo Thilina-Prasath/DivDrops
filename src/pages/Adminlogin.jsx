@@ -5,7 +5,6 @@ import { loginAdmin } from "../services/api";
 import toast from "react-hot-toast";
 
 export default function Adminlogin() {
-
   const [form, setForm] = useState({ email: "", password: "" });
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -21,8 +20,8 @@ export default function Adminlogin() {
     setLoading(true);
     try {
       const res = await loginAdmin(form);
-      localStorage.setItem("adminToken", res.data.token);
-      localStorage.setItem("adminemail", res.data.email);
+      sessionStorage.setItem("adminToken", res.data.token);
+
       toast.success(`Welcome back, ${res.data.email}!`);
       navigate("/admin");
     } catch (error) {
@@ -61,7 +60,9 @@ export default function Adminlogin() {
                   className="absolute left-4 top-1/2 -translate-y-1/2 text-brand-muted"
                 />
                 <input
-                  type="text"
+                  type="email"
+                  autoComplete="username"
+                  aria-label="Email"
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
                   placeholder="Enter email"
@@ -84,6 +85,8 @@ export default function Adminlogin() {
                 <input
                   type={showPassword ? "text" : "password"}
                   value={form.password}
+                  autoComplete="current-password"
+                  aria-label="Password"
                   onChange={(e) =>
                     setForm({ ...form, password: e.target.value })
                   }
@@ -94,6 +97,7 @@ export default function Adminlogin() {
                 {/* Eye Button */}
                 <button
                   type="button"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-4 top-1/2 -translate-y-1/2 text-brand-muted hover:text-brand-text transition-colors focus:outline-none"
                 >
