@@ -1,0 +1,6 @@
+# Product roadmap
+
+1. Keep current UI records free. Add separate product metadata and versioned assets for premium components, templates and bundles. Publish a safe thumbnail and metadata projection only. Keep paid files in private storage outside public UI collections, gallery generation and build artifacts.
+2. Add accounts and server-side purchase entitlements per product version. Expand bundles into explicit grants. Test refunds, revoked access and expired links. Require entitlement checks before issuing short-lived download links.
+3. After approval of a payment provider, verify signed webhooks, deduplicate transaction IDs and reconcile payments before granting access. Separate custom development requests into a consent-based inbox with retention limits.
+4. For analytics, aggregate daily page visits, component views, search result size buckets, copy and ZIP actions, and TikTok referral counts. Use first-party counters only after privacy review. Drop search text, source code, full referrers and persistent identifiers. Limit retention and respect opt-outs. Current views use sessionStorage to reduce repeats and are not unique visitors. No analytics provider or payment service was added.

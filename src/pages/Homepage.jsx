@@ -1,110 +1,139 @@
-import React, { useEffect, useState } from 'react';
-import { Search, Sparkles } from 'lucide-react';
-import UICard from '../components/UICard';
-import { getAllUIs } from '../services/api';
-
-function SkeletonCard() {
-  return (
-    <div className="bg-brand-card border border-brand-border rounded-2xl overflow-hidden">
-      <div className="h-36 skeleton" />
-      <div className="p-4 space-y-3">
-        <div className="h-5 skeleton rounded-lg w-3/4" />
-        <div className="h-3 skeleton rounded-lg w-1/2" />
-        <div className="flex gap-2">
-          <div className="h-5 w-10 skeleton rounded-md" />
-          <div className="h-5 w-10 skeleton rounded-md" />
-          <div className="h-5 w-8 skeleton rounded-md" />
-        </div>
-      </div>
-    </div>
-  );
-}
-
-export default function HomePage() {
-  const [uis, setUIs] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState('');
-  const [error, setError] = useState('');
-
+import { useEffect, useState } from "react";
+import { Search, ArrowDown, X } from "lucide-react";
+import UICard from "../components/UICard";
+import { categories, describe, getAllUIs } from "../services/api";
+export default function Homepage() {
+  const [data, set] = useState(),
+    [q, search] = useState(""),
+    [cat, choose] = useState("All"),
+    [sort, order] = useState("Latest"),
+    [limit, more] = useState(12);
   useEffect(() => {
     getAllUIs()
-      .then(res => {
-        setUIs(res.data);
-        setLoading(false);
-      })
-      .catch(() => {
-        setError('Failed to load. Make sure the backend is running.');
-        setLoading(false);
-      });
+      .then((r) => set(r.data.map(describe)))
+      .catch(() => set(null));
   }, []);
-
-  const filtered = uis.filter(ui =>
-    ui.title.toLowerCase().includes(search.toLowerCase())
+  const list = (data || []).filter(
+    (i) =>
+      (cat === "All" || cat === i.category) &&
+      [
+        i.title,
+        i.category,
+        i.description,
+        ...i.tags,
+        i.tags.includes("JS") ? "JavaScript" : "",
+      ]
+        .join(" ")
+        .toLowerCase()
+        .includes(q.trim().toLowerCase()),
   );
-
+  const latest = (a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt);
+  list.sort(
+    {
+      Latest: latest,
+      Oldest: (a, b) => latest(b, a),
+      "Most Viewed": (a, b) => b.views - a.views,
+      Alphabetical: (a, b) => a.title.localeCompare(b.title),
+      Featured: (a, b) =>
+        Number(/wallet|pencil|dispatch/i.test(b.title)) -
+        Number(/wallet|pencil|dispatch/i.test(a.title)),
+    }[sort],
+  );
   return (
-    <div className="noise min-h-screen">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-
-        {/* Hero */}
-        <div className="text-center mb-12 animate-slide-up">
-          
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border-3 border-white text-white text-sm font-medium mb-5">
-            <Sparkles size={14} />
-            TikTok Account Link :
-            <a href="https://www.tiktok.com/@divdrops" target="_blank" rel="noopener noreferrer" className="underline">
-              @divdrops
-            </a> 
-          </div>
-          <h1 className="font-display text-6xl sm:text-8xl text-shadow-white mb-4 tracking-wide font-bold">
-            DivDrops
-          </h1>
-          <p className="text-brand-muted text-lg max-w-xl mx-auto font-body">
-            Beautifully crafted UI components. Copy the code, build something amazing.
-          </p>
+    <main className="wrap">
+      <section className="hero">
+        <h1>
+          Build beautiful interfaces, <em>faster.</em>
+        </h1>
+        <p>
+          Explore free UI components and animations. Try them live, then take
+          the code.
+        </p>
+        <div className="actions">
+          <label className="btn search">
+            <Search size={19} />
+            <input
+              aria-label="Search components"
+              placeholder="Search components, tags…"
+              value={q}
+              onChange={(e) => search(e.target.value)}
+            />
+            {q && (
+              <button aria-label="Clear search" onClick={() => search("")}>
+                <X />
+              </button>
+            )}
+          </label>
+          <a className="btn primary" href="#components">
+            Browse components <ArrowDown size={16} />
+          </a>
         </div>
-
-        {/* Search */}
-        <div className="relative mb-8">
-          <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-brand-muted" />
-          <input
-            type="text"
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            placeholder="Search UI components..."
-            className="w-full pl-11 pr-4 py-3.5 bg-brand-card border border-brand-border rounded-xl text-brand-text placeholder:text-brand-muted focus:outline-none focus:border-violet-500/60 focus:shadow-lg focus:shadow-violet-500/10 transition-all duration-200 font-body text-sm"
-          />
+      </section>
+      <section id="components">
+        <div className="row">
+          <h2>
+            Components <strong role="status">{data && list.length}</strong>
+          </h2>
+          <select
+            className="btn"
+            aria-label="Sort components"
+            value={sort}
+            onChange={(e) => order(e.target.value)}
+          >
+            {[
+              "Latest",
+              "Featured",
+              "Most Viewed",
+              "Oldest",
+              "Alphabetical",
+            ].map((o) => (
+              <option key={o}>{o}</option>
+            ))}
+          </select>
         </div>
-
-        {/* Error */}
-        {error && (
-          <div className="mb-8 p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm text-center">
-            {error}
+        <div className="actions" id="categories">
+          {["All", ...categories].map((c) => (
+            <button
+              className="btn"
+              key={c}
+              aria-pressed={cat === c}
+              onClick={() => choose(c)}
+            >
+              {c}
+            </button>
+          ))}
+        </div>
+        {data === undefined ? (
+          <div role="status" className="panel pad">
+            Loading components…
           </div>
-        )}
-
-        {/* Grid */}
-        {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-            {Array.from({ length: 8 }).map((_, i) => <SkeletonCard key={i} />)}
-          </div>
-        ) : filtered.length === 0 ? (
-          <div className="text-center py-24 text-brand-muted">
-            <div className="text-5xl mb-4">🎨</div>
-            <p className="font-body text-lg">
-              {search ? 'No results found.' : 'No UI components yet. Add one from Admin!'}
-            </p>
-          </div>
+        ) : data === null ? (
+          <button className="btn" onClick={() => location.reload()}>
+            Gallery unavailable · Retry
+          </button>
+        ) : !list.length ? (
+          <button
+            className="btn"
+            onClick={() => {
+              search("");
+              choose("All");
+            }}
+          >
+            No matches · Clear filters
+          </button>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-            {filtered.map((ui, i) => (
-              <div key={ui._id} style={{ animationDelay: `${i * 60}ms` }}>
-                <UICard ui={ui} />
-              </div>
+          <div className="gridList">
+            {list.slice(0, limit).map((i) => (
+              <UICard key={i._id} ui={i} />
             ))}
           </div>
         )}
-      </div>
-    </div>
+        {list.length > limit && (
+          <button className="btn" onClick={() => more(limit + 12)}>
+            Show more
+          </button>
+        )}
+      </section>
+    </main>
   );
 }

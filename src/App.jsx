@@ -1,58 +1,84 @@
-import React from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import { Toaster } from 'react-hot-toast';
-
-// Components
-import Navbar from './components/Navbar';
-import UIDetailPage from './pages/UIDetailPage';
-import AdminPage from './pages/AdminPage';
-import HomePage from './pages/Homepage';
-import Adminlogin from './pages/Adminlogin';
-
-const ProtectedRoute = ({ children }) => {
-  const token = localStorage.getItem('adminToken');
-  if (!token) {
-    return <Navigate to="/admin/login" replace />; 
-  }
-  return children;
-};
-
-function App() {
+import { lazy, Suspense, useLayoutEffect } from "react";
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Link,
+  Navigate,
+  useLocation,
+} from "react-router-dom";
+import { Toaster } from "react-hot-toast";
+import Navbar from "./components/Navbar";
+import HomePage from "./pages/Homepage";
+const Detail = lazy(() => import("./pages/UIDetailPage")),
+  Admin = lazy(() => import("./pages/AdminPage")),
+  Login = lazy(() => import("./pages/Adminlogin"));
+const title = document.title,
+  meta = [...document.querySelectorAll("meta[content]")].map((el) => [
+    el,
+    el.content,
+  ]);
+function Site() {
+  const { pathname, hash } = useLocation();
+  useLayoutEffect(() => {
+    document.title = title;
+    meta.forEach(([el, value]) => (el.content = value));
+    document.querySelector("link[rel=canonical]").href =
+      "https://divdrops.vercel.app/";
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
+    else window.scrollTo(0, 0);
+  }, [pathname, hash]);
   return (
-    <Router>
-      <div className="min-h-screen bg-[#0a0a14] text-gray-200 font-body">
-        <Navbar />
-        
+    <>
+      <Navbar />
+      <Suspense fallback={<p role="status">Loading…</p>}>
         <Routes>
-          {/* Public Routes */}
           <Route path="/" element={<HomePage />} />
-          <Route path="/ui/:id" element={<UIDetailPage />} />
-          <Route path="/admin/login" element={<Adminlogin />} />
-
-          {/* Protected Routes */}ß
-          <Route 
-            path="/admin" 
+          <Route path="/ui/:id" element={<Detail key={pathname} />} />
+          <Route path="/admin/login" element={<Login />} />
+          <Route
+            path="/admin"
             element={
-              <ProtectedRoute>
-                <AdminPage />
-              </ProtectedRoute>
-            } 
+              localStorage.getItem("adminToken") ? (
+                <Admin />
+              ) : (
+                <Navigate to="/admin/login" replace />
+              )
+            }
+          />
+          <Route
+            path="*"
+            element={
+              <main className="wrap">
+                <h1>Page not found</h1>
+                <Link to="/">Back to Gallery</Link>
+              </main>
+            }
           />
         </Routes>
-
-        <Toaster 
-          position="bottom-right"
-          toastOptions={{
-            style: {
-              background: '#1a1a2e',
-              color: '#fff',
-              border: '1px solid #2a2a4a'
-            }
-          }}
-        />
-      </div>
-    </Router>
+      </Suspense>
+      <footer>
+        <div className="wrap bar">
+          <div>
+            © {new Date().getFullYear()} DivDrops
+            <p>Free UI components for the web.</p>
+          </div>
+          <Link to="/#components">Components</Link>
+          <a href="https://www.tiktok.com/@divdrops">TikTok ↗</a>
+        </div>
+        <p className="wrap">
+          Views are counted once per tab session per component. Check source
+          notices before reuse.
+        </p>
+      </footer>
+      <Toaster />
+    </>
   );
 }
-
-export default App;
+export default function App() {
+  return (
+    <BrowserRouter>
+      <Site />
+    </BrowserRouter>
+  );
+}
